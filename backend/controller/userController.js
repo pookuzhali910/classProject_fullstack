@@ -2,13 +2,16 @@ const User=require("../models/user")
 
 const registerUser=async(req,res) =>{
     try{
-        const {name,email,password,age}= req.body
-        const data=new User((
+        
+        const {name, email, password, age}= req.body
+        console.log(name, email, age)
+        const data = new User((
             name,
             email,
             password,
             age
         ))
+        console.log(data)
         await data.save()
         res.status(200).json({
            success: true ,
@@ -17,6 +20,7 @@ const registerUser=async(req,res) =>{
         })
           
         }catch(error){
+            console.log("catch checkpoint")
             res.status(500).json({
                 success: false,
                 message: "Registration failed",
