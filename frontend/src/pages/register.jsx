@@ -23,10 +23,12 @@ function Register() {
             if(Response.data.success==true){
                 alert("Registration successful")
                 navigate("/")
-            }
+            }else{
+                console.log()
+            }      
         }
         catch(error){
-            console.log(error)
+            console.log(error.response.data)
         }
 
     }
