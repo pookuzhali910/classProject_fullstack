@@ -1,32 +1,106 @@
-const User=require("../models/user")
-
-const registerUser=async(req,res) =>{
-  
+const User = require("../models/user")
+const brcypt = require("bcrypt")
+const registerUser = async(req, res) =>{
     try{
-        console.log("inside try")
-        const{name,email,password,age}=req.body
-        console.log(name, email)
-        const data = new User((
-            name,
-            email,
-            password,
-            age
-        ))
-       
-        await data.save()
-        res.status(200).json({
-           success: true ,
-           message: "Data stored successfully",
-           data: data
-        })
-          
-        }catch(error){
-            console.log("catch checkpoint")
-            res.status(500).json({
+        const { name, email, password, age} = req.body
+
+        if(!name || !email || !password || !age){
+            return res.status(400).json({
                 success: false,
-                message: "Registration failed",
-                data: error
+                message: "all fields are required"
             })
         }
+
+        const existinguser = await User.findOne({email})
+        console.log(existinguser)
+        if(existinguser){
+            return res.status(409).json({
+                success: false,
+                message: "user already exists",
+                data: email
+            })
+        }
+        const hasedpassword = await brcypt.hash(password, 10)
+        const data = new User({
+         name,
+         email,
+         password: hasedpassword,
+         age
+})
+
+        
+
+        await data.save()
+        res.status(200).json({
+            success: true,
+            message: "Data stored successfully",
+            data: data
+        })
+
+    }catch(error){
+         if(error.name === "validationError"){
+            res.status(409).json({
+            success: false,
+            message: "Validation error"
+            })
+        }
+        if(error.code === 11000){
+           return res.status(409).json({
+                success: false,
+                message: "Email exists already"
+            })
+        }
+
+        res.status(500).json({
+            success: false,
+            message: "Registraiton failed",
+            data: error
+        })
     }
-module.exports={registerUser}
+}
+
+
+const loginUser = async(req,res) => {
+    try{
+        const {email, password} = req.body;
+
+    const user = await User.findOne({email})
+    if(!user){
+        return res.status(400).json({
+            success: false,
+            message: "no user id found"
+        })
+    }
+    const validpassword = await brcypt.compare(password, user.password)
+      if(!validpassword){
+            return res.status(400).json({
+                success: false,
+                message: "password is wrong"
+            })
+        }
+    
+
+    res.status(200).json({
+        success: true,
+        message: "login success",
+        user: {
+            id: user._id,
+            name: user.name,
+            password: user.password,
+            email: user.email,
+            age: user.age
+        }
+    })
+    } catch(error){
+        res.status(500).json({
+            success:false,
+            message: error
+        })
+    }
+}
+
+
+module.exports = {registerUser, loginUser}
+
+
+
