@@ -1,63 +1,53 @@
-
-import { useState, useEffect } from "react"
+import { useState,useEffect} from "react"
 import API from "../../components/FormSchema/api"
 
 function Admindashboard() {
-
-    const [users, setUsers] = useState([]);
-
-    const displayUsers = async () => {
-        try {
-            const response = await API.get("/api/users/get");
-
-            if (response.data.success) {
-                setUsers(response.data.data)
+    const[userdata, setUserdata] = useState([])
+    useEffect(()=>{
+        const getdata = async()=>{
+        try{
+            const response = await API.get("/api/users/getusers")
+            if(response.data.success === true){
+                setUserdata(response.data.data)
+            } else{
+                console.log(response.data.message)
             }
-        }
-        catch (error) {
-            console.log(error);
+        }catch(error){
+            console.error(error.response.data)
 
-            if (error.response) {
-                alert(error.response.data.message);
-            }
-            else if (error.request) {
-                alert("server is not responding. check your backend.");
-            }
-            else {
-                alert(error.message);
-            }
         }
     }
-
-    useEffect(() => {
-        displayUsers();
-    }, []);
-
-    return (
-        <>
-            <table className="min-w-full border-collapse border border-gray-300">
+    getdata();
+},[])
+    return ( 
+        <div>
+            <h1>Dashboard</h1>
+            <table>
                 <thead>
-                    <tr>
-                        <th className="border border-gray-300 px-4 py-2">Name</th>
-                        <th className="border border-gray-300 px-4 py-2">Email</th>
-                        <th className="border border-gray-300 px-4 py-2">Age</th>
-                        <th className="border border-gray-300 px-4 py-2">Role</th>
+                  <tr>
+                    <th>S.no</th>
+                    <th>user id</th>
+                    <th>name</th>
+                    <th>email</th>
+                    <th>age </th>
                     </tr>
                 </thead>
-
                 <tbody>
-                    {users.map((user) => (
+                    {userdata.map((user, index)=>(
                         <tr key={user._id}>
-                            <td className="border border-gray-300 px-4 py-2">{user.name}</td>
-                            <td className="border border-gray-300 px-4 py-2">{user.email}</td>
-                            <td className="border border-gray-300 px-4 py-2">{user.age}</td>
-                            <td className="border border-gray-300 px-4 py-2">{user.role}</td>
+                            <td>{index +1} </td>
+                            <td>{user._id} </td>
+                            <td>{user.name} </td>
+                            <td>{user.email} </td>
+                            <td>{user.age} </td>
+
                         </tr>
                     ))}
                 </tbody>
             </table>
-        </>
-    )
+        </div>
+     );
 }
 
 export default Admindashboard;
+

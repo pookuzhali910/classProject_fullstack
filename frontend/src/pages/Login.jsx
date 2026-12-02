@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import API from "../components/FormSchema/api";
 
 function Login() {
 //const[email, setEmail] = useState("")
 //const[pass, setPass] = useState("")
 const navigate = useNavigate();
-const location = useLocation();
+
 const [logindata, setLogindata] = useState({
 email: "",
 password: "",
@@ -23,14 +23,17 @@ setLogindata({
 const handlesubmit = async (event) => {
 event.preventDefault();
 try{
-const response = await API.post("/api/users/login", logindata)
-if(response.data.success === true){
-alert("login success");
-navigate("/dashboard", {state: response.data.user})
-}
-} catch(error){
-console.log(error.response.data);
-}
+      const response = await API.post("/api/users/login", logindata)
+      if(response.data.success === true){
+        
+        localStorage.setItem("token", response.data.token)
+        
+        alert("login success");
+        navigate("/dashboard", {state: response.data.user})
+      }
+    } catch(error){
+      console.log(error.response.data);
+    }
 };
 return (
 <>
@@ -40,7 +43,7 @@ return (
       Login
     </div>
 
-    {/*}
+    {/*
   <input type="email" required placeholder="Enter your email" value={email} onChange={(e)=>setEmail(e.target.value)}/>
   <input type="password" required placeholder="Enter your password" value={pass} onChange={(e)=>{setPass(e.target.value)} }/>
   <button type="submit" onClick={()=>console.log(email,pass)}>Submit</button>
