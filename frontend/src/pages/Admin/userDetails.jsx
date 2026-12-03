@@ -28,7 +28,7 @@ function UserDetails() {
 },[])
     return ( 
         <div>
-            <h1>Dashboard</h1>
+            <h1>User details</h1>
             <table>
                 <thead>
                   <tr>
