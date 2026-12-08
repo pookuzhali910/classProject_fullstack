@@ -7,13 +7,15 @@ const dotenv = require("dotenv")
 dotenv.config()
 connectDB()
 
+const authRoutes=require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
-const User = require("./models/user");
+
+//const User = require("./models/user");
 const errormiddleware = require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware")
 const app = express()
 
-app.use(cors())
+//app.use(cors())
 
 const allowedorigins=[
     "http://localhost:5174"
@@ -32,13 +34,14 @@ const corsOption={
         }
     },
     methods:["GET","POST","PUT","DELETE","PATCH"],
-        allowHeader:["content type","authorization"]
+        allowedHeader:["content-type","Authorization"]
     
 }
 app.use(cors(corsOption))
 app.use(express.json())
 
 app.use(limiter)
+app.use("/api/auth", authRoutes);
 app.use("/api/users",limiter, userRoutes)
 //app.use("/api/auth",limiter, authRoutes)
 

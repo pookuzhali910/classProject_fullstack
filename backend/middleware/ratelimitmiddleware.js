@@ -6,7 +6,7 @@ const limiter=ratelimit({
         success:false,
         message: "To many requests try after sometimes"
     },
-    standardHeaders: "draft-8",
+    //standardHeaders: "draft-8",
     legacyHeaders: false
 
 })

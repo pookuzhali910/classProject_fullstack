@@ -1,16 +1,19 @@
 const User = require("../models/user")
 const brcypt = require("bcrypt")
 const jwt=require("jsonwebtoken")
+const dotenv = require("dotenv")
+dotenv.config()
+
 const registerUser = async(req, res) =>{
     try{
         const { name, email, password, age} = req.body
 
-        if(!name || !email || !password || !age){
-            return res.status(400).json({
-                success: false,
-                message: "all fields are required"
-            })
-        }
+       // if(!name || !email || !password || !age){
+        //    return res.status(400).json({
+         //       success: false,
+          //      message: "all fields are required"
+          //  })
+       // }
 
         const existinguser = await User.findOne({email})
         console.log(existinguser)
@@ -30,7 +33,7 @@ const registerUser = async(req, res) =>{
 })
 
         
-
+        console.log(data)
         await data.save()
         res.status(200).json({
             success: true,
@@ -39,10 +42,10 @@ const registerUser = async(req, res) =>{
         })
 
     }catch(error){
-         if(error.name === "validationError"){
-            return res.status(409).json({
+         if(error.message === "validationError"){
+            return res.status(400).json({
             success: false,
-            message: "Validation error"
+            message: error.message
             })
         }
         if(error.code === 11000){
@@ -79,7 +82,7 @@ const loginUser = async(req,res) => {
         id:user._id,
         role:user.role
     },process.env.JWT_SECRET,{
-        expiresIn:process.env.JWT_EXPIRES
+        expiresIn:"1d"
     })
     console.log(token)
 
@@ -99,25 +102,9 @@ const loginUser = async(req,res) => {
        next(error)
     }
 }
- const getusers = async(req, res)=>{
-        try{
-            const users = await User.find().select("-password")
-            res.status(200).json({
-                success: true,
-                message: "data fetched",
-                data: users
-            })
+ 
 
-        }catch(error){
-            res.status(500).json({
-                success: false,
-                message: error.message
-            })
-        }
-    }
-
-
-module.exports = {registerUser, loginUser,getusers}
+module.exports = {registerUser, loginUser}
 
 
 

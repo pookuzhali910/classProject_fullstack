@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate , useLocation } from "react-router-dom";
 import API from "../components/FormSchema/api";
 import { jwtDecode } from "jwt-decode";
 
@@ -7,6 +7,7 @@ function Login() {
 //const[email, setEmail] = useState("")
 //const[pass, setPass] = useState("")
 const navigate = useNavigate();
+const location=useLocation();
 
 const [logindata, setLogindata] = useState({
 email: "",
@@ -24,7 +25,7 @@ setLogindata({
 const handlesubmit = async (event) => {
 event.preventDefault();
 try{
-      const response = await API.post("/api/users/login", logindata)
+      const response = await API.post("/api/auth/login", logindata)
       if(response.data.success === true){
         
         localStorage.setItem("token", response.data.token)

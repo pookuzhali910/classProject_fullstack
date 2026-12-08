@@ -3,29 +3,46 @@ import API from "../../components/FormSchema/api";
 import { useState } from "react";
 
 function UserDetails() {
-  const[userdata, setUserdata] = useState([])
-    useEffect(()=>{
-        const getdata = async()=>{
-        try{
-            const token = localStorage.getItem("token")
-            const response = await API.get("/api/users/getusers",{
-                    headers:{
-              Authorization: `Bearer ${token}`  
-            }
-          });
-            
-            if(response.data.success === true){
-                setUserdata(response.data.data)
-            } else{
-                console.log(response.data.message)
-            }
-        }catch(error){
-            console.error(error.response.data)
+  const[userdata, setUserdata] = useState([]);
+  const token = localStorage.getItem("token");
 
-        }
+  const getdata = async () => {
+    try {
+      console.log(token);
+      const response = await API.get("/api/users/getusers", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        setUserdata(response.data.data);
+      } else {
+        console.log(response.data.message);
+      }
+    } catch (error) {
+      console.error(error.response.data);
     }
+  };
+     useEffect(() => {
     getdata();
-},[])
+  }, []);
+  const handledelete = async (userID) => {
+    try {
+      const response = await API.delete(`/api/user/delete/${userID}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        alert("User deleted");
+        getdata();
+      } else {
+        console.log(response.data);
+      }
+    } catch (error) {
+      console.log(error.response.data);
+    }
+  };
     return ( 
         <div>
             <h1>User details</h1>
