@@ -22,7 +22,7 @@ const app = express()
 
 const allowedorigins=[
     "http://localhost:5174",
-    "class-project-fullstack-mwiz.vercel.app"
+    "https://class-project-fullstack-mwiz.vercel.app"
 ]
 const corsOption={
     origin:function(origin,callback){
