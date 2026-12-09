@@ -1,9 +1,12 @@
+const dns = require("dns")
+dns.setServers(["8.8.8.8", "1.1.1.1"])
+
 const express = require("express")
 const cors = require("cors")
-
-
-const connectDB = require("./config/db")
 const dotenv = require("dotenv")
+dotenv.config()
+const connectDB = require("./config/db")
+
 dotenv.config()
 connectDB()
 
@@ -18,7 +21,8 @@ const app = express()
 //app.use(cors())
 
 const allowedorigins=[
-    "http://localhost:5174"
+    "http://localhost:5174",
+    "class-project-fullstack-mwiz.vercel.app"
 ]
 const corsOption={
     origin:function(origin,callback){
